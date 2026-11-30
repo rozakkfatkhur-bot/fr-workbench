@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FARO DSP/DLMS 2 IN 2 OUT</title>
+<style>
+:root{color-scheme:dark;--bg:#060c17;--p:#0d1727;--p2:#13213a;--ln:#243754;--tx:#e8eef8;--mu:#8ea3c0;--ac:#2a9bff;--ok:#22e06b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#14223a,var(--bg) 60%);color:var(--tx);font:14px/1.3 "Segoe UI",system-ui,Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--ln);background:#08111f;flex-wrap:wrap}
+.logo b{display:block;font:900 30px/1 "Arial Black",Arial,sans-serif;letter-spacing:.06em}
+.logo small{display:block;font-weight:700;letter-spacing:.2em;font-size:11px}
+.vl{width:1px;height:42px;background:var(--ln)}
+header h1{margin:0;font-size:20px;font-weight:600}header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mu)}
+.big{font-size:26px;letter-spacing:.04em}
+.sp{flex:1}
+.on-d{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header .big,.vl{display:none}}
+.pn{background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:10px 12px;min-width:0}
+.pn h2{margin:0 0 8px;font-size:16px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cd{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:8px;text-align:center;min-width:0}
+.cd h3{margin:0 0 6px;font-size:14px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:13px;text-align:left}
+.row>span:first-child{color:var(--mu)}
+select,input[type=number],input[type=text]{background:#091322;color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:5px 6px;font:inherit;min-width:0;max-width:100%}
+select{min-width:92px}
+.nu{display:inline-flex;align-items:center;gap:3px}.nu input{width:72px}.nu em{font-style:normal;color:var(--mu);font-size:12px}
+button{background:#1a2c48;color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover{background:#223a5e}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.sw{appearance:none;width:42px;height:22px;border-radius:11px;background:#33445e;position:relative;cursor:pointer;margin:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--ac)}.sw:checked::after{left:23px}
+.in{display:flex;gap:10px;align-items:center;justify-content:center}
+.kn{width:96px;height:96px;margin:0 auto;position:relative;touch-action:none;cursor:ns-resize}
+.kn svg{width:100%;height:100%}
+.kn circle{fill:none;stroke-width:8;stroke-linecap:round;transform:rotate(135deg);transform-origin:50px 50px;stroke-dasharray:179.07 238.76}
+.kn .t{stroke:#1b2c47}.kn .v{stroke:var(--ac)}
+.kn line{stroke:#fff;stroke-width:3;stroke-linecap:round;transform-origin:50px 50px}
+.kn b{position:absolute;left:0;right:0;top:36px;text-align:center;font-weight:600;font-size:13px}
+.rg{display:flex;justify-content:space-between;width:110px;margin:-8px auto 6px;font-size:11px;color:var(--mu)}
+.mt{display:flex;flex-direction:column-reverse;gap:2px;width:14px;height:92px;flex:none}
+.mt i{flex:1;background:#1b2a40;border-radius:1px}
+.mt i.on{background:var(--ok)}.mt i.on:nth-child(n+9){background:#e8d02a}.mt i.on:nth-child(n+11){background:#ee4a3a}
+.bar{height:6px;background:#1b2a40;margin:4px 0}.bar i{display:block;height:100%;width:0;background:var(--ok)}
+canvas#eq{width:100%;height:170px;display:block;background:#08111f;border:1px solid var(--ln);touch-action:none}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:500}
+td input[type=number]{width:70px}
+.mx td,.mx th{padding:10px}.mx input{width:18px;height:18px;accent-color:var(--ac)}
+.pl tr{cursor:pointer}.pl tr.s td{background:#0b5cc4}
+.pl td{text-align:left;padding:4px 8px}
+.pb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.abt{text-align:center;padding:14px 0}.abt .logo b{font-size:36px}
+.qr{display:flex;gap:14px;align-items:center}.qr canvas{background:#fff;padding:6px;border-radius:3px;flex:none}
+#ov{position:fixed;inset:0;background:#000d;display:none;place-items:center;font-size:22px;z-index:9}
+.hint{color:var(--mu);font-size:12px;margin:6px 0 0}
+</style></head><body>
+<header>
+<div class="logo"><b>FARO</b><small>TRIUMPHANTLY</small></div><div class="vl"></div>
+<h1>DSP/DLMS<small>Digital Signal Processor</small></h1><div class="vl"></div>
+<div class="big">2 IN 2 OUT</div><div class="sp"></div>
+<div><span class="on-d"></span><b style="color:var(--ok)">Online</b></div><div class="vl"></div>
+<label>Preset: <select id="hp" aria-label="Preset"></select></label>
+<button id="gear" aria-label="Buka System" title="System">&#9881;</button>
+</header>
+<main class="grid" id="g"></main>
+<div id="ov">Rebooting...</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const D=()=>({in:[0,1].map(()=>({g:0,hpf:'20 Hz',lpf:'20 kHz'})),out:[0,1].map(()=>({g:0,m:false,d:0})),mg:0,
+eq:[0,1].map(()=>[[80,0,1],[250,0,1],[1000,0,1],[4000,0,1],[10000,0,1]].map(([f,g,q])=>({f,g,q}))),by:[false,false],ch:0,
+xo:[0,1].map(()=>({ht:'Butterworth',hf:'20 Hz',hs:'24 dB/oct',lt:'Butterworth',lf:'20 kHz',ls:'24 dB/oct'})),
+lm:[0,1].map(()=>({on:true,th:0,at:'1 ms',re:'200 ms'})),mx:[[true,true],[false,true]],pre:1,rn:'',
+sys:{name:'FARO DSP/DLMS',lang:'English',br:70,sb:false}});
+const snap=()=>{const{in:i,out,eq,by,xo,lm,mx,mg}=S;return JSON.stringify({in:i,out,eq,by,xo,lm,mx,mg})};
+const defPR=()=>{const s=snap();return['Default','Live','Conference','DJ'].map(n=>({n,s}))};
+let S=D(),PR=defPR();
+try{const x=JSON.parse(localStorage.getItem('faro-dsp')||'null');if(x){S=x.S;PR=x.PR}}catch(e){}
+const W=p=>{const a=p.split('.'),l=a.pop();return[a.reduce((o,k)=>o[k],S),l]};
+const get=p=>{const[o,l]=W(p);return l==='dist'?o.d*.343:o[l]};
+const set=(p,v)=>{const[o,l]=W(p);if(l==='dist')o.d=v/.343;else o[l]=v};
+const so=(k,o)=>`<select data-k="${k}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+const nu=(k,a,b,s,u)=>`<span class="nu"><input type="number" data-k="${k}" min="${a}" max="${b}" step="${s}"><em>${u}</em></span>`;
+const sw=k=>`<input type="checkbox" class="sw" data-k="${k}">`;
+const kn=k=>`<div class="kn" data-kn="${k}"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="38"/><circle class="v" cx="50" cy="50" r="38"/><line x1="50" y1="24" x2="50" y2="36"/></svg><b data-t="${k}" data-f="db"></b></div><div class="rg"><span>-48</span><span>+12</span></div>`;
+const mt=k=>`<div class="mt" data-m="${k}">${'<i></i>'.repeat(12)}</div>`;
+const P=(n,t,b)=>`<section class="pn" id="p${n}"><h2>${n}. ${t}</h2>${b}</section>`;
+const row=(l,c)=>`<div class="row"><span>${l}</span>${c}</div>`;
+const HP=['20 Hz','31.5 Hz','50 Hz','80 Hz','100 Hz','160 Hz','250 Hz'],LP=['20 kHz','16 kHz','12.5 kHz','8 kHz','5 kHz'],
+SL=['6 dB/oct','12 dB/oct','18 dB/oct','24 dB/oct','48 dB/oct'],TY=['Butterworth','Linkwitz-Riley','Bessel'],
+AT=['0.1 ms','1 ms','5 ms','10 ms','50 ms'],RE=['50 ms','100 ms','200 ms','500 ms','1 s'];
+const both=f=>`<div class="two">${[0,1].map(f).join('')}</div>`;
+const logo=`<div class="logo"><b>FARO</b><small>TRIUMPHANTLY</small></div>`;
+$('#g').innerHTML=[
+P(1,'Home',`<div class="two"><div class="cd">${logo}<h3 style="margin-top:10px">DSP/DLMS</h3><small>Digital Signal Processor</small><div><span style="background:#0b5cc4;padding:1px 8px;border-radius:3px;font-size:12px">2 IN 2 OUT</span></div></div>
+<div class="cd" style="text-align:left"><div class="row"><b style="color:var(--ok)"><span class="on-d" style="margin:0 6px 0 0"></span>Online</b></div>${row('Preset','<b data-t="pre" data-f="pn"></b>')}${row('Sample Rate','<b>48 kHz</b>')}${row('Master Gain','<b data-t="mg" data-f="db"></b>')}</div></div>
+<div class="two" style="margin-top:8px"><div class="cd"><h3>Input Status</h3><div class="two"><span>Input 1<div class="bar"><i data-b="i0"></i></div></span><span>Input 2<div class="bar"><i data-b="i1"></i></div></span></div></div>
+<div class="cd"><h3>Output Status</h3><div class="two"><span>Output 1<div class="bar"><i data-b="o0"></i></div></span><span>Output 2<div class="bar"><i data-b="o1"></i></div></span></div></div></div>`),
+P(2,'Input',both(i=>`<div class="cd"><h3>Input ${i+1}</h3><div class="in">${mt('i'+i)}<div>${kn(`in.${i}.g`)}</div></div>${row('Gain',nu(`in.${i}.g`,-48,12,.1,'dB'))}${row('HPF',so(`in.${i}.hpf`,HP))}${row('LPF',so(`in.${i}.lpf`,LP))}</div>`)),
+P(3,'Output',both(i=>`<div class="cd"><h3>Output ${i+1}</h3><div class="in">${mt('o'+i)}<div>${kn(`out.${i}.g`)}</div></div>${row('Gain',nu(`out.${i}.g`,-48,12,.1,'dB'))}${row('Mute',sw(`out.${i}.m`))}${row('Delay',nu(`out.${i}.d`,0,300,.01,'ms'))}</div>`)),
+P(4,'EQ',`<div class="row"><span></span><label>Channel: <select data-k="ch"><option value="0">Output 1</option><option value="1">Output 2</option></select></label></div><canvas id="eq" aria-label="Grafik EQ, tarik titik untuk mengubah frekuensi dan gain"></canvas><table id="et"></table><div class="row">${'<span>Type</span>'}<label><input type="checkbox" id="byp"> Bypass</label></div>`),
+P(5,'Crossover',both(i=>`<div class="cd"><h3>Output ${i+1}</h3>${row('HPF',so(`xo.${i}.ht`,TY))}${row('Freq',so(`xo.${i}.hf`,HP))}${row('Slope',so(`xo.${i}.hs`,SL))}${row('LPF',so(`xo.${i}.lt`,TY))}${row('Freq',so(`xo.${i}.lf`,LP))}${row('Slope',so(`xo.${i}.ls`,SL))}</div>`)),
+P(6,'Limiter',both(i=>`<div class="cd"><h3>Output ${i+1}</h3>${row('Limiter',sw(`lm.${i}.on`))}${row('Threshold',nu(`lm.${i}.th`,-40,0,.1,'dB'))}${row('Attack',so(`lm.${i}.at`,AT))}${row('Release',so(`lm.${i}.re`,RE))}</div>`)),
+P(7,'Delay',both(i=>`<div class="cd"><h3>Output ${i+1}</h3>${row('Delay Time',nu(`out.${i}.d`,0,300,.01,'ms'))}${row('Distance',nu(`out.${i}.dist`,0,103,.01,'m'))}</div>`)),
+P(8,'Matrix',`<table class="mx"><tr><th></th><th>Input 1</th><th>Input 2</th></tr>${[0,1].map(o=>`<tr><th>Output ${o+1}</th>${[0,1].map(i=>`<td><input type="checkbox" data-k="mx.${o}.${i}" aria-label="Input ${i+1} ke Output ${o+1}"></td>`).join('')}</tr>`).join('')}</table>`),
+P(9,'Preset',`<div class="row"><span>Current Preset:</span><select data-k="pre" id="ps"></select></div>
+<div class="pb"><button data-a="save">Save</button><button data-a="load">Load</button><button data-a="del">Delete</button><button data-a="ren">Rename</button></div>
+<div class="row"><span>Name</span><input type="text" id="rn" maxlength="20" placeholder="Nama baru"></div><table class="pl" id="pl"></table>`),
+P(10,'System',`<div class="two"><div>${row('Device Name','<input type="text" data-k="sys.name" maxlength="24">')}${row('Language',so('sys.lang',['English','Indonesia']))}${row('Brightness','<input type="range" min="20" max="100" data-k="sys.br"><b data-t="sys.br" data-f="pc"></b>')}${row('Auto Standby',sw('sys.sb'))}</div>
+<div style="display:grid;gap:8px;align-content:start"><button data-a="reset">Factory Reset</button><button data-a="boot">Reboot</button></div></div>`),
+P(11,'About',`<div class="abt">${logo}<h3 style="margin:10px 0 2px">DSP/DLMS 2 IN 2 OUT</h3>Version 1.0.0<p class="hint">&copy; 2025 FARO TRIUMPHANTLY. All rights reserved.</p></div>`),
+P(12,'Mobile View (Optional)',`<div class="qr"><canvas id="qr" width="116" height="116" aria-label="Kode QR"></canvas><div>Scan QR Code to open mobile control interface<p class="hint">Compatible with Android &amp; iOS</p><p class="hint">QR contoh. Ganti dengan alamat perangkat asli.</p></div></div>`)
+].join('');
+const F={db:v=>v.toFixed(1)+' dB',pc:v=>v+'%',pn:v=>String(v).padStart(2,'0')};
+const C=['#2a9bff','#22e06b','#f2c22e','#b44bff','#35d0e8'];
+function tbl(){const c=S.ch;$('#et').innerHTML='<tr><th>Band</th><th>Freq</th><th>Gain</th><th>Q</th></tr>'+S.eq[c].map((b,i)=>`<tr><td style="color:${C[i]}">${i+1}</td><td><input type="number" data-k="eq.${c}.${i}.f" min="20" max="20000" step="1"></td><td><input type="number" data-k="eq.${c}.${i}.g" min="-12" max="12" step=".1"></td><td><input type="number" data-k="eq.${c}.${i}.q" min=".3" max="10" step=".1"></td></tr>`).join('');$('#byp').checked=S.by[c]}
+function pre(){const o=PR.map((p,i)=>`<option value="${i+1}">${String(i+1).padStart(2,'0')} - ${p.n}</option>`).join('');$('#ps').innerHTML=o;$('#hp').innerHTML=o;
+$('#pl').innerHTML='<tr><th>No.</th><th>Name</th></tr>'+PR.map((p,i)=>`<tr data-i="${i+1}" class="${S.pre==i+1?'s':''}"><td>${String(i+1).padStart(2,'0')}</td><td>${p.n}</td></tr>`).join('')}
+const A=[-135,0];
+function sync(){
+$$('[data-k]').forEach(t=>{const v=get(t.dataset.k);if(t.type==='checkbox')t.checked=v;else if(document.activeElement!==t)t.value=(t.type==='number'&&typeof v==='number')?+v.toFixed(2):v});
+$('#hp').value=S.pre;
+$$('[data-t]').forEach(t=>t.textContent=F[t.dataset.f](get(t.dataset.t)));
+$$('.kn').forEach(k=>{const f=(get(k.dataset.kn)+48)/60;$('.v',k).style.strokeDasharray=`${Math.max(.01,f*179.07)} 238.76`;$('line',k).style.transform=`rotate(${-135+f*270}deg)`});
+$$('#pl tr[data-i]').forEach(r=>r.classList.toggle('s',r.dataset.i==S.pre));
+document.documentElement.style.filter=`brightness(${.4+S.sys.br/100*.6})`;
+draw();try{localStorage.setItem('faro-dsp',JSON.stringify({S,PR}))}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;let v=t.type==='checkbox'?t.checked:t.value;const c=get(k);if(typeof c==='number')v=parseFloat(v)||0;set(k,v);if(k==='ch')tbl();sync()});
+$('#byp').onchange=e=>{S.by[S.ch]=e.target.checked;sync()};
+let drag=null;
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('.kn');if(k){drag={k:k.dataset.kn,y:e.clientY,v:get(k.dataset.kn)};k.setPointerCapture(e.pointerId)}});
+document.addEventListener('pointermove',e=>{if(!drag)return;set(drag.k,Math.round(Math.min(12,Math.max(-48,drag.v-(e.clientY-drag.y)*.3))*10)/10);sync()});
+document.addEventListener('pointerup',()=>drag=null);
+const cv=$('#eq'),cx=cv.getContext('2d');let eqd=-1;
+const L0=Math.log10(20),ML=36,MB=18,MT=8,MR=8;
+const gx=f=>ML+(Math.log10(f)-L0)/3*(cv.clientWidth-ML-MR),gy=g=>MT+(12-g)/24*(cv.clientHeight-MT-MB);
+const rs=(f)=>S.by[S.ch]?0:S.eq[S.ch].reduce((a,b)=>a+b.g*Math.exp(-Math.log(f/b.f)**2/(2*(.9/b.q)**2)),0);
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}
+cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);cx.font='11px sans-serif';cx.fillStyle='#8ea3c0';cx.strokeStyle='#1d2f4b';cx.lineWidth=1;
+[-12,-6,0,6,12].forEach(g=>{cx.beginPath();cx.moveTo(ML,gy(g));cx.lineTo(w-MR,gy(g));cx.stroke();cx.textAlign='right';cx.fillText((g>0?'+':'')+g,ML-4,gy(g)+4)});
+[[20,'20'],[50,'50'],[100,'100'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k'],[5000,'5k'],[10000,'10k'],[20000,'20k']].forEach(([f,l])=>{cx.beginPath();cx.moveTo(gx(f),MT);cx.lineTo(gx(f),h-MB);cx.stroke();cx.textAlign='center';cx.fillText(l,gx(f),h-5)});
+cx.strokeStyle='#2a9bff';cx.lineWidth=2;cx.beginPath();for(let x=ML;x<=w-MR;x+=2){const f=10**(L0+(x-ML)/(w-ML-MR)*3),y=gy(Math.max(-12,Math.min(12,rs(f))));x===ML?cx.moveTo(x,y):cx.lineTo(x,y)}cx.stroke();
+S.eq[S.ch].forEach((b,i)=>{cx.fillStyle=C[i];cx.beginPath();cx.arc(gx(b.f),gy(S.by[S.ch]?0:b.g),6,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()})}
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let m=18;eqd=-1;S.eq[S.ch].forEach((b,i)=>{const d=Math.hypot(gx(b.f)-x,gy(b.g)-y);if(d<m){m=d;eqd=i}});if(eqd>=0)cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(eqd<0)return;const r=cv.getBoundingClientRect(),x=Math.min(cv.clientWidth-MR,Math.max(ML,e.clientX-r.left)),y=e.clientY-r.top,b=S.eq[S.ch][eqd];
+b.f=Math.round(10**(L0+(x-ML)/(cv.clientWidth-ML-MR)*3));b.g=Math.round(Math.max(-12,Math.min(12,12-(y-MT)/(cv.clientHeight-MT-MB)*24))*10)/10;sync()};
+cv.onpointerup=()=>eqd=-1;
+addEventListener('resize',draw);
+document.addEventListener('click',e=>{const a=e.target.dataset.a,r=e.target.closest('#pl tr[data-i]');
+if(r){S.pre=+r.dataset.i;sync();return}
+if(a==='save'){PR[S.pre-1].s=snap()}
+if(a==='load')loadP();
+if(a==='del'&&PR.length>1){PR.splice(S.pre-1,1);S.pre=1;pre()}
+if(a==='ren'){const n=$('#rn').value.trim();if(n){PR[S.pre-1].n=n;$('#rn').value='';pre()}}
+if(a==='reset'){S=D();PR=defPR();pre();tbl()}
+if(a==='boot'){$('#ov').style.display='grid';setTimeout(()=>$('#ov').style.display='none',1400)}
+if(a)sync()});
+function loadP(){Object.assign(S,JSON.parse(PR[S.pre-1].s));tbl()}
+$('#hp').onchange=e=>{S.pre=+e.target.value;loadP();sync()};
+$('#gear').onclick=()=>$('#p10').scrollIntoView({behavior:'smooth'});
+const lv=(k,v)=>{$$(`[data-m=${k}]>i`).forEach((s,i)=>s.classList.toggle('on',i<Math.round(v*12)));$(`[data-b=${k}]`).style.width=Math.round(v*100)+'%'};
+let L=[.4,.4];
+setInterval(()=>{L=L.map(v=>Math.min(.9,Math.max(.12,v+(Math.random()-.5)*.35)));
+const I=L.map((v,i)=>Math.min(1,v*10**(S.in[i].g/20)));
+[0,1].forEach(i=>lv('i'+i,I[i]));
+[0,1].forEach(o=>{const r=S.mx[o],n=r.filter(Boolean).length;let s=0;r.forEach((x,i)=>{if(x)s+=I[i]});lv('o'+o,S.out[o].m||!n?0:Math.min(1,s/n*10**(S.out[o].g/20)))})},110);
+(()=>{const c=$('#qr').getContext('2d'),n=25,z=116/n;let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#fff';c.fillRect(0,0,116,116);c.fillStyle='#000';
+const fd=(x,y)=>{c.fillRect(x*z,y*z,7*z,7*z);c.fillStyle='#fff';c.fillRect((x+1)*z,(y+1)*z,5*z,5*z);c.fillStyle='#000';c.fillRect((x+2)*z,(y+2)*z,3*z,3*z)};
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9))continue;if(r()>.5)c.fillRect(x*z,y*z,z,z)}
+fd(0,0);fd(n-7,0);fd(0,n-7)})();
+pre();tbl();sync();
+</script></body></html>
