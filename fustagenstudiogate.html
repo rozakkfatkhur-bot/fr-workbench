@@ -279,4 +279,89 @@ const X = {
     try { const c = await signInWithEmailAndPassword(auth, $("#pe").value.trim(), $("#pp").value); if (!c.user.emailVerified) { sendEmailVerification(c.user).catch(() => {}); toast("Email admin belum terverifikasi. Cek kotak masuk lalu masuk lagi."); } }
     catch (x) { S.wantAdmin = false; toast("Gagal masuk: " + (x.code || x.message)); }
   },
-  pgoogle() { S.wantAdmin = true; signInWithPopup(auth, new GoogleAuthProvider()).catch(x => { S.wantAdmin = fals
+  pgoogle() { S.wantAdmin = true; signInWithPopup(auth, new GoogleAuthProvider()).catch(x => { S.wantAdmin = false; toast("Login gagal: " + x.code); }); },
+  star: el => { S.star = +el.dataset.v; paintStars(); },
+  async open(el) {
+    const m = S.mods.find(x => x.id === el.dataset.id);
+    if (!S.user && m.access !== "public") return toast("Masuk dulu dengan Google");
+    if (!canOpen(m)) return toast("Modul ini khusus peran tertentu. Ajukan peran di halaman Akun.");
+    try {
+      const url = (await get(ref(db, "moduleLinks/" + m.id))).val(); if (!url) return toast("Tautan belum diatur admin");
+      if (m.newTab) return window.open(url, "_blank", "noopener");
+      $("#fvt").textContent = m.name; $("#fvo").href = url; $("#fvf").src = url; $("#fv").classList.add("on");
+    } catch (x) { toast("Akses ditolak oleh server"); }
+  },
+  async review(el) { await set(ref(db, `reviews/${el.dataset.id}/${S.user.uid}`), { name: S.user.displayName || "Anggota", stars: S.star, text: $("#rt").value.slice(0, 400), ts: Date.now() }); toast("Ulasan terkirim"); loadRv(el.dataset.id); },
+  async reply(el) { const v = $("#rp" + el.dataset.u).value.trim(), p = ref(db, `rep/${el.dataset.id}/${el.dataset.u}`); v ? await set(p, v) : await remove(p); toast("Balasan disimpan"); loadRv(el.dataset.id); },
+  async delrv(el) { if (confirm("Hapus ulasan ini?")) { await remove(ref(db, `reviews/${el.dataset.id}/${el.dataset.u}`)); loadRv(el.dataset.id); } },
+  async wantrole() { await set(ref(db, `users/${S.user.uid}/wantRole`), $("#wr").value); toast("Pengajuan terkirim ke admin"); },
+  async sendrep() {
+    const t = $("#rt").value.trim(); if (!t) return toast("Isi penjelasan dulu");
+    const mid = $("#rm").value, mm = S.mods.find(m => m.id === mid);
+    await push(ref(db, "reports/" + S.user.uid), { type: $("#rj").value, text: t.slice(0, 600), modName: mm ? mm.name : "", by: S.user.email, status: "baru", ts: Date.now() }); toast("Laporan terkirim"); S.page = "report"; R();
+  },
+  refresh: () => A.stats(),
+  async backup() {
+    const o = {}; for (const k of ["site", "modules", "moduleLinks", "announcements", "admins", "roles", "users", "reviews", "rep"]) o[k] = (await get(ref(db, k))).val();
+    dl("faros-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(o, null, 1));
+  },
+  tab: el => A.tab(el.dataset.v),
+  async medit(el) { const m = S.mods.find(x => x.id === el.dataset.id); m.url = (await get(ref(db, "moduleLinks/" + m.id))).val() || ""; A.mform(m); scrollTo(0, 0); },
+  async mdel(el) { if (!confirm("Hapus modul ini?")) return; await remove(ref(db, "modules/" + el.dataset.id)); await remove(ref(db, "moduleLinks/" + el.dataset.id)); setTimeout(() => A.tab("m"), 300); },
+  async msave() {
+    if (!$("#mn").value.trim()) return toast("Nama wajib diisi");
+    const old = $("#mi").value, id = old || push(ref(db, "modules")).key, roles = {}; document.querySelectorAll(".mr:checked").forEach(c => roles[c.value] = true);
+    await set(ref(db, "modules/" + id), { name: $("#mn").value.trim(), desc: $("#md").value, category: $("#mc").value, icon: $("#mic").value, access: $("#ma").value, roles, newTab: $("#mt").checked, order: old ? (S.mods.find(m => m.id === old)?.order || Date.now()) : Date.now() });
+    await set(ref(db, "moduleLinks/" + id), $("#mu").value.trim()); toast("Modul tersimpan"); setTimeout(() => A.tab("m"), 400);
+  },
+  async nsave() { if (!$("#nt").value.trim()) return toast("Judul wajib"); await push(ref(db, "announcements"), { title: $("#nt").value, text: $("#nx").value, image: $("#ni").value, ts: Date.now() }); toast("Diterbitkan"); setTimeout(() => A.tab("n"), 300); },
+  async ndel(el) { await remove(ref(db, "announcements/" + el.dataset.id)); setTimeout(() => A.tab("n"), 300); },
+  async rproc(el) { await update(ref(db, `reports/${el.dataset.u}/${el.dataset.id}`), { status: "proses" }); toast("Ditandai diproses"); },
+  async rdone(el) { await remove(ref(db, `reports/${el.dataset.u}/${el.dataset.id}`)); toast("Laporan selesai"); A.tab("r"); },
+  async ssave() { await set(ref(db, "site"), { heroTitle: $("#s1").value, heroSub: $("#s2").value, heroImg: $("#s3").value, wa: $("#s4").value }); toast("Tampilan disimpan"); },
+  async aadd() { const m = $("#ae").value.trim().toLowerCase(); if (!m.includes("@")) return toast("Email tidak valid"); await set(ref(db, "admins/" + key(m)), true); toast("Admin ditambahkan"); A.tab("a"); },
+  async adel(el) { if (confirm("Cabut akses admin?")) { await remove(ref(db, "admins/" + el.dataset.v)); A.tab("a"); } },
+  copyrules() { navigator.clipboard.writeText(JSON.stringify(RULES, null, 2)).then(() => toast("Rules disalin. Tempel di Realtime Database > Rules")); },
+  copystorage() { navigator.clipboard.writeText("rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n    match /site/{file} {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.token.email_verified == true && request.auth.token.email == '" + MAIN + "' && request.resource.size < 3 * 1024 * 1024;\n    }\n  }\n}\n").then(() => toast("Storage Rules disalin")); }
+};
+document.addEventListener("click", ev => { const el = ev.target.closest("[data-a]"); if (el && X[el.dataset.a] && el.tagName !== "SELECT") { if (!db && !["go", "theme", "cat", "mod", "closefv", "closeov", "star"].includes(el.dataset.a)) toast("Firebase belum terhubung. Buka lewat Chrome atau hosting sendiri."); else X[el.dataset.a](el); } if (ev.target.id === "ov") X.closeov(); if (ev.target.closest("#chip")) { S.page = "profile"; R(); } });
+async function start() {
+  try {
+    const B = "https://www.gstatic.com/firebasejs/11.0.0/";
+    const [m1, m2, m3, m4, m5] = await Promise.all(["app", "analytics", "auth", "database", "storage"].map(n => import(B + "firebase-" + n + ".js")));
+    ({ initializeApp } = m1); ({ getAnalytics } = m2);
+    ({ getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, signOut } = m3);
+    ({ getDatabase, ref, get, set, update, remove, push, onValue, onDisconnect, runTransaction } = m4);
+    ({ getStorage, uploadBytes, getDownloadURL } = m5); sref = m5.ref;
+    const app = initializeApp(CFG); try { getAnalytics(app); } catch (x) {}
+    auth = getAuth(app); db = getDatabase(app); st = getStorage(app);
+  } catch (x) { S.offline = true; R(); return; }
+/* ---------- Data publik ---------- */
+onValue(ref(db, "site"), s => { S.site = s.val() || {}; R(); });
+onValue(ref(db, "modules"), s => { S.mods = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.order || 0) - (b.order || 0)); R(); });
+onValue(ref(db, "announcements"), s => { S.ann = Object.entries(s.val() || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.ts - a.ts); R(); });
+
+onAuthStateChanged(auth, async u => {
+  S.user = u; S.role = "member"; S.admin = false;
+  if (u) {
+    const em = (u.email || "").toLowerCase();
+    try {
+      const r = await get(ref(db, "roles/" + u.uid));
+      if (!r.exists()) await set(ref(db, "roles/" + u.uid), "member"); else S.role = r.val();
+      await update(ref(db, "users/" + u.uid), { name: u.displayName || em, email: em, photo: u.photoURL || "", seen: Date.now() });
+      if (!(await get(ref(db, "users/" + u.uid + "/joined"))).exists()) await set(ref(db, "users/" + u.uid + "/joined"), Date.now());
+      S.admin = em === MAIN || (await get(ref(db, "admins/" + key(em)))).val() === true;
+      const p = ref(db, "presence/" + u.uid); set(p, Date.now()); onDisconnect(p).remove();
+    } catch (x) { console.warn(x); }
+  }
+  if (S.wantAdmin && u) { S.wantAdmin = false; if (S.admin) { X.closeov(); S.page = "admin"; } else toast("Akun ini bukan admin"); }
+  R();
+});
+
+}
+try { const t = localStorage.getItem("t"); if (t) document.documentElement.dataset.t = t; } catch (x) {}
+R();
+start();
+</script>
+</body>
+</html>
